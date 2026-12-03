@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как прожить вчерашний день завтра: парадоксы Линии перемены дат</title>
+<style>
+  :root { --bg: #0b1120; --card: #162032; --accent: #38bdf8; --accent2: #a855f7; --text: #f8fafc; --muted: #94a3b8; --ok: #22c55e; --err: #ef4444; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg) 45%); color: var(--text); line-height: 1.6; min-height: 100vh; }
+  header { padding: 2.5rem 1.5rem 2rem; text-align: center; border-bottom: 1px solid #1e293b; }
+  .pill { display: inline-block; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: var(--accent); padding: 0.3rem 0.9rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.8rem; }
+  header h1 { font-size: 2rem; max-width: 820px; margin: 0 auto 0.7rem; background: linear-gradient(90deg, #38bdf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  header p { color: var(--muted); max-width: 720px; margin: 0 auto 1.2rem; }
+  .tg-btn { display: inline-block; background: linear-gradient(90deg, #0284c7, #2563eb); color: #fff; padding: 0.75rem 1.5rem; border-radius: 999px; text-decoration: none; font-weight: 600; }
+  nav { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; padding: 1rem; background: rgba(15,23,42,0.92); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #1e293b; }
+  nav button { background: #1e293b; color: var(--muted); border: 1px solid #334155; padding: 0.65rem 1.2rem; border-radius: 10px; cursor: pointer; font-weight: 600; }
+  nav button.active, nav button:hover { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+  main { max-width: 1050px; margin: 2rem auto; padding: 0 1.2rem; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem; }
+  .card { background: var(--card); padding: 1.5rem; border-radius: 16px; border: 1px solid #26354d; }
+  .card.clickable { cursor: pointer; transition: 0.2s; }
+  .card.clickable:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .card h3 { color: var(--accent); margin-bottom: 0.6rem; font-size: 1.15rem; }
+  .badge { display: inline-block; background: rgba(168,85,247,0.15); color: #d8b4fe; padding: 0.2rem 0.65rem; border-radius: 6px; font-size: 0.8rem; margin-bottom: 0.6rem; font-weight: 600; }
+  .more-hint { display: inline-block; margin-top: 0.8rem; color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #1e293b; border: 1px solid var(--accent); border-radius: 18px; max-width: 620px; width: 100%; padding: 1.8rem; position: relative; }
+  .modal-close { position: absolute; top: 1rem; right: 1.2rem; background: none; border: none; color: var(--muted); font-size: 1.5rem; cursor: pointer; }
+  .map-wrap { background: #071021; border: 1px solid #334155; border-radius: 16px; padding: 1rem; margin-top: 1rem; text-align: center; }
+  svg { max-width: 100%; height: auto; }
+  .map-pt { cursor: pointer; }
+  .btn-group { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-top: 0.8rem; }
+  .btn-sim { background: #1e293b; color: var(--text); border: 1px solid #475569; padding: 0.55rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .btn-sim:hover { border-color: var(--accent); color: var(--accent); }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+  input { background: #0f172a; color: var(--text); border: 1px solid #475569; padding: 0.75rem; border-radius: 10px; font-size: 0.98rem; width: 100%; margin-top: 0.3rem; }
+  button.action { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #0b1120; border: none; padding: 0.8rem 1.6rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 1rem; margin-top: 0.4rem; }
+  .result-box { background: #0f172a; border-left: 4px solid var(--accent); padding: 1.1rem 1.3rem; border-radius: 10px; margin-top: 1.2rem; }
+  .quiz-q { background: #0f172a; border: 1px solid #26354d; padding: 1.2rem; border-radius: 12px; margin-bottom: 1rem; }
+  .quiz-q.correct { border-color: var(--ok); background: rgba(34,197,94,0.08); }
+  .quiz-q.wrong { border-color: var(--err); background: rgba(239,68,68,0.08); }
+  .quiz-opt { display: flex; align-items: center; gap: 0.6rem; background: #162032; border: 1px solid #334155; padding: 0.65rem 1rem; border-radius: 8px; margin-top: 0.5rem; cursor: pointer; }
+  .quiz-opt input { width: auto; margin: 0; }
+  .q-explain { margin-top: 0.8rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: rgba(56,189,248,0.1); font-size: 0.92rem; display: none; }
+  footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.9rem; border-top: 1px solid #1e293b; margin-top: 3rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="pill">Информационно-исследовательский проект • 8 класс</div>
+  <h1>Как прожить вчерашний день завтра: парадоксы Линии перемены дат</h1>
+  <p>История мировых часовых поясов, географические аномалии 180-го меридиана, математический расчёт «путешествия во времени» и Telegram-помощник</p>
+  <a class="tg-btn" href="https://t.me" target="_blank">🤖 Открыть Telegram-бота @GlobalTimeZones_bot</a>
+</header>
+<nav>
+  <button class="active" onclick="openTab('theory', this)">📜 История и парадоксы</button>
+  <button onclick="openTab('map', this)">🗺 Живая карта 180°</button>
+  <button onclick="openTab('flight', this)">✈️ Симулятор полёта (поиск городов)</button>
+  <button onclick="openTab('quiz', this)">🎮 Викторина с разбором</button>
+</nav>
+<main>
+  <section id="theory" class="tab active">
+    <div class="grid-3">
+      <div class="card clickable" onclick="openModal('sun')"><span class="badge">История • Древний мир</span><h3>☀️ От солнечных часов к местному времени</h3><p>Тысячи лет каждый город жил по собственному солнечному полдню, и время даже в соседних городах отличалось на 10–15 минут.</p><span class="more-hint">Нажми, чтобы узнать подробнее →</span></div>
+      <div class="card clickable" onclick="openModal('rail')"><span class="badge">История • XIX век</span><h3>🚂 Железные дороги и Вашингтон 1884</h3><p>Появление поездов сделало местное время опасным: в 1884 году 25 стран разделили Землю на 24 часовых пояса от Гринвича.</p><span class="more-hint">Нажми, чтобы узнать подробнее →</span></div>
+      <div class="card clickable" onclick="openModal('russia')"><span class="badge">География России</span><h3>🧭 11 часовых поясов России</h3><p>Россия охватывает 11 часовых зон от Калининграда (UTC+2) до Камчатки (UTC+12), а реформы времени меняли границы поясов.</p><span class="more-hint">Нажми, чтобы узнать подробнее →</span></div>
+      <div class="card clickable" onclick="openModal('magellan')"><span class="badge">Парадокс • 1522 год</span><h3>⛵ «Эффект Магеллана»</h3><p>Вернувшись из кругосветки на запад, моряки Магеллана обнаружили в судовом журнале среду, хотя в Испании был четверг.</p><span class="more-hint">Нажми, чтобы узнать подробнее →</span></div>
+      <div class="card clickable" onclick="openModal('diomede')"><span class="badge">Аномалия • Берингов пролив</span><h3>🏝 Острова Диомида: Вчера и Завтра</h3><p>Между островом Ратманова (РФ) и островом Крузенштерна (США) всего 3,8 км воды, но разница во времени составляет 21 час.</p><span class="more-hint">Нажми, чтобы узнать подробнее →</span></div>
+      <div class="card clickable" onclick="openModal('samoa')"><span class="badge">Аномалия • Декабрь 2011</span><h3>📆 Как Самоа отменило пятницу</h3><p>29 декабря 2011 года государство Самоа перевело стрелки сразу в 31 декабря — 30 декабря в стране просто не существовало.</p><span class="more-hint">Нажми, чтобы узнать подробнее →</span></div>
+    </div>
+  </section>
+  <section id="map" class="tab">
+    <div class="card">
+      <h3>🗺 Интерактивная карта-схема Линии перемены дат (Тихий океан, 180°)</h3>
+      <p style="color:var(--muted);">Нажимай на точки на карте или запусти анимацию пересечения линии, чтобы увидеть смену даты:</p>
+      <div class="btn-group">
+        <button class="btn-sim" onclick="animateMapFlight('east')">✈️ Полететь с Запада на Восток (в «ВЧЕРА» −1 день)</button>
+        <button class="btn-sim" onclick="animateMapFlight('west')">✈️ Полететь с Востока на Запад (в «ЗАВТРА» +1 день)</button>
+      </div>
+      <div class="map-wrap">
+        <svg viewBox="0 0 800 390">
+          <rect x="0" y="0" width="400" height="390" fill="#08162b"/>
+          <rect x="400" y="0" width="400" height="390" fill="#130f2b"/>
+          <text x="25" y="34" fill="#38bdf8" font-size="14" font-weight="bold">← ЗАПАДНОЕ ПОЛУШАРИЕ (1 ЯНВАРЯ • «ЗАВТРА»)</text>
+          <text x="425" y="34" fill="#c084fc" font-size="14" font-weight="bold">ВОСТОЧНОЕ ПОЛУШАРИЕ (31 ДЕКАБРЯ • «ВЧЕРА») →</text>
+          <path d="M 30 70 L 210 65 L 365 95 L 350 130 L 250 135 L 180 185 L 110 190 L 40 140 Z" fill="#1e293b" stroke="#334155"/>
+          <text x="120" y="125" fill="#64748b" font-size="13" font-weight="bold">ЕВРАЗИЯ / ЧУКОТКА</text>
+          <path d="M 415 80 L 580 65 L 760 95 L 770 220 L 640 245 L 560 175 L 420 120 Z" fill="#1e293b" stroke="#334155"/>
+          <text x="585" y="145" fill="#64748b" font-size="13" font-weight="bold">АЛЯСКА И СЕВ. АМЕРИКА</text>
+          <path d="M 130 255 L 255 250 L 275 315 L 175 330 L 125 295 Z" fill="#1e293b" stroke="#334155"/>
+          <text x="160" y="292" fill="#64748b" font-size="12" font-weight="bold">АВСТРАЛИЯ</text>
+          <line x1="400" y1="45" x2="400" y2="375" stroke="#475569" stroke-dasharray="6,6" stroke-width="2"/>
+          <path d="M 400 50 L 400 100 L 382 120 L 400 150 L 400 230 L 448 255 L 448 305 L 400 330 L 400 375" fill="none" stroke="#f43f5e" stroke-width="4"/>
+          <text x="255" y="195" fill="#f43f5e" font-size="13" font-weight="bold">Линия перемены дат (180°)</text>
+          <g class="map-pt" onclick="showPoint('diomede')"><circle cx="400" cy="100" r="8" fill="#38bdf8"/><text x="235" y="95" fill="#f8fafc" font-size="12" font-weight="bold">🏝 Острова Диомида (3,8 км)</text></g>
+          <g class="map-pt" onclick="showPoint('samoa')"><circle cx="388" cy="255" r="8" fill="#38bdf8"/><text x="240" y="252" fill="#f8fafc" font-size="12" font-weight="bold">📆 Самоа (реформа 2011)</text></g>
+          <g class="map-pt" onclick="showPoint('nz')"><circle cx="335" cy="340" r="8" fill="#38bdf8"/><text x="165" y="345" fill="#f8fafc" font-size="12" font-weight="bold">🌏 Новая Зеландия (UTC+12)</text></g>
+          <g class="map-pt" onclick="showPoint('hawaii')"><circle cx="545" cy="215" r="8" fill="#c084fc"/><text x="560" y="219" fill="#f8fafc" font-size="12" font-weight="bold">🌺 Гавайи (UTC-10)</text></g>
+          <g id="planeMarker" style="display:none;"><circle id="planeDot" cx="335" cy="340" r="11" fill="#facc15"/><text id="planeText" x="300" y="320" fill="#facc15" font-size="13" font-weight="bold">✈️ Рейс</text></g>
+        </svg>
+      </div>
+      <div id="pointInfo" class="result-box">👆 Нажми на любую точку на карте или на одну из кнопок полёта выше!</div>
+    </div>
+  </section>
+
+  <section id="flight" class="tab">
+    <div class="card">
+      <h3>✈️ Симулятор полёта во «вчера» (умный выбор городов)</h3>
+      <p style="color:var(--muted); margin-bottom:0.8rem;">Начни печатать любой город (например: <b>Окленд</b>, <b>Гонолулу</b>, <b>Нижний Новгород</b>, <b>Токио</b>, <b>Сан-Франциско</b>) — сайт подскажет написание и сам подставит часовой пояс:</p>
+      <datalist id="citiesList"></datalist>
+      <div class="row">
+        <div><label><b>1. Город вылета:</b></label><input type="text" id="cityFromInput" list="citiesList" value="Окленд (Новая Зеландия)" oninput="syncCityOffset('from')"></div>
+        <div><label><b>2. Город прилёта:</b></label><input type="text" id="cityToInput" list="citiesList" value="Гонолулу (Гавайи, США)" oninput="syncCityOffset('to')"></div>
+      </div>
+      <div class="row">
+        <div><label>Пояс вылета (UTC):</label><input type="number" id="cOff1" value="12" min="-12" max="14"></div>
+        <div><label>Пояс прилёта (UTC):</label><input type="number" id="cOff2" value="-10" min="-12" max="14"></div>
+        <div><label>Час вылета (1 янв.):</label><input type="number" id="cHour" value="10" min="0" max="23"></div>
+        <div><label>Часов в полёте:</label><input type="number" id="cDur" value="8.5" step="0.5" min="0.5" max="24"></div>
+      </div>
+      <button class="action" onclick="calcCustomFlight()">Рассчитать перелёт</button>
+      <div id="flightResult" class="result-box" style="display:none;"></div>
+    </div>
+  </section>
+
+  <section id="quiz" class="tab">
+    <div class="card">
+      <h3>🎮 Викторина: проверь знания (с разбором правильных ответов)</h3>
+      <div id="quizBox" style="margin-top:1rem;"></div>
+      <button class="action" onclick="checkQuiz()">Проверить и показать правильные ответы</button>
+      <div id="quizResult" class="result-box" style="display:none;"></div>
+    </div>
+  </section>
+</main>
+
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div class="modal"><button class="modal-close" onclick="closeModal()">×</button><h3 id="mTitle" style="color:var(--accent); margin-bottom:0.8rem;"></h3><div id="mBody" style="color:var(--text);"></div></div>
+</div>
+<footer>Автор: Витебский Александр Леонидович, 8 класс, школа «Ор Авнер», г. Нижний Новгород • Руководитель: Мулихова Н. М.</footer>
+
+<script>
+const WORLD_CITIES = [
+  { name: "Окленд (Новая Зеландия)", off: 12 }, { name: "Гонолулу (Гавайи, США)", off: -10 },
+  { name: "Нижний Новгород (Россия)", off: 3 }, { name: "Москва (Россия)", off: 3 },
+  { name: "Анадырь (Чукотка, Россия)", off: 12 }, { name: "Петропавловск-Камчатский (Россия)", off: 12 },
+  { name: "Владивосток (Россия)", off: 10 }, { name: "Новосибирск (Россия)", off: 7 },
+  { name: "Екатеринбург (Россия)", off: 5 }, { name: "Калининград (Россия)", off: 2 },
+  { name: "Токио (Япония)", off: 9 }, { name: "Сеул (Южная Корея)", off: 9 },
+  { name: "Пекин (Китай)", off: 8 }, { name: "Сидней (Австралия)", off: 10 },
+  { name: "Анкоридж (Аляска, США)", off: -9 }, { name: "Сан-Франциско (США)", off: -8 },
+  { name: "Лос-Анджелес (США)", off: -8 }, { name: "Сиэтл (США)", off: -8 },
+  { name: "Ванкувер (Канада)", off: -8 }, { name: "Нью-Йорк (США)", off: -5 },
+  { name: "Лондон (Великобритания)", off: 0 }, { name: "Париж (Франция)", off: 1 },
+  { name: "Берлин (Германия)", off: 1 }, { name: "Дубай (ОАЭ)", off: 4 }
+];
+const dl = document.getElementById('citiesList');
+WORLD_CITIES.forEach(c => { const o = document.createElement('option'); o.value = c.name; dl.appendChild(o); });
+function syncCityOffset(dir) {
+  const val = document.getElementById(dir === 'from' ? 'cityFromInput' : 'cityToInput').value.trim().toLowerCase();
+  const found = WORLD_CITIES.find(c => c.name.toLowerCase() === val || (c.name.toLowerCase().startsWith(val) && val.length >= 3));
+  if (found) document.getElementById(dir === 'from' ? 'cOff1' : 'cOff2').value = found.off;
+}
+const DETAILS = {
+  sun: { title: "☀️ От солнечных часов к местному времени", body: "До середины XIX века каждый город определял время по солнечному полдню. Поскольку Земля поворачивается на 1° за 4 минуты, время в Москве и Нижнем Новгороде отличалось примерно на 25 минут." },
+  rail: { title: "🚂 Железные дороги и Вашингтон 1884", body: "С появлением поездов местное время стало вызывать путаницу расписаний. В 1884 году 25 стран разделили планету на 24 пояса от Гринвича (0°), а 180-й меридиан стал Линией перемены дат." },
+  russia: { title: "🧭 11 часовых поясов России", body: "В России действует 11 часовых зон: от Калининграда (UTC+2) до Камчатки (UTC+12). В Нижнем Новгороде действует московское время (UTC+3)." },
+  magellan: { title: "⛵ «Эффект Магеллана» (1519–1522)", body: "Плывя на запад вслед за Солнцем вокруг Земли, моряки Магеллана удлиняли свои сутки и за 3 года насчитали на 24 часа меньше, чем жители Испании." },
+  diomede: { title: "🏝 Острова Диомида: Вчера и Завтра", body: "Между российским о. Ратманова (UTC+12) и американским о. Крузенштерна (UTC-9) всего 3,8 км воды, но разница во времени — 21 час." },
+  samoa: { title: "📆 Как Самоа отменило пятницу", body: "29 декабря 2011 года в полночь власти Самоа перевели страну на западную сторону Линии перемены дат — сразу в 31 декабря, пропустив 30 декабря." }
+};
+const POINTS = {
+  diomede: "<b>🏝 Острова Диомида:</b> Остров Ратманова (РФ, UTC+12) и остров Крузенштерна (США, UTC-9) разделяют 3,8 км. Разница во времени — <b>21 час</b>.",
+  samoa: "<b>📆 Государство Самоа:</b> В декабре 2011 года перешло на западную сторону Линии перемены дат, пропустив 30 декабря 2011 года.",
+  nz: "<b>🌏 Новая Зеландия (Окленд, UTC+12):</b> Встречает новый день на 22 часа раньше Гавайских островов.",
+  hawaii: "<b>🌺 Гавайские острова (Гонолулу, UTC-10):</b> Находятся к востоку от линии, поэтому рейс из Окленда прилетает сюда во «вчера»."
+};
+function openTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active'); btn.classList.add('active');
+}
+function openModal(k) { document.getElementById('mTitle').innerText = DETAILS[k].title; document.getElementById('mBody').innerText = DETAILS[k].body; document.getElementById('modalBg').classList.add('open'); }
+function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+function showPoint(k) { document.getElementById('pointInfo').innerHTML = POINTS[k]; }
+function animateMapFlight(dir) {
+  const m = document.getElementById('planeMarker'), d = document.getElementById('planeDot'), t = document.getElementById('planeText');
+  m.style.display = 'block';
+  if (dir === 'east') {
+    d.setAttribute('cx', '545'); d.setAttribute('cy', '215'); t.setAttribute('x', '480'); t.setAttribute('y', '195'); t.textContent = '✈️ Прилёт: 31 ДЕК (Вчера!)';
+    document.getElementById('pointInfo').innerHTML = "✈️ <b>Запад → Восток:</b> Из календаря вычлись 24 часа — вы вылетели 1 января, а приземлились <b>31 декабря (во «вчера»)</b>!";
+  } else {
+    d.setAttribute('cx', '335'); d.setAttribute('cy', '340'); t.setAttribute('x', '240'); t.setAttribute('y', '320'); t.textContent = '✈️ Прилёт: 2 ЯНВ (Завтра!)';
+    document.getElementById('pointInfo').innerHTML = "✈️ <b>Восток → Запад:</b> К календарю прибавились 24 часа — вы сразу попали в <b>завтра</b>!";
+  }
+}
+
+function calcCustomFlight() {
+  const f = document.getElementById('cityFromInput').value || "Вылет", to = document.getElementById('cityToInput').value || "Прилёт";
+  const o1 = parseFloat(document.getElementById('cOff1').value), o2 = parseFloat(document.getElementById('cOff2').value);
+  const hh0 = parseFloat(document.getElementById('cHour').value), d = parseFloat(document.getElementById('cDur').value);
+  const diff = o2 - o1; let arr = hh0 + d + diff, dayTxt = "в тот же день (1 января)";
+  if (arr < 0) { arr += 24; dayTxt = "<b>ВЧЕРА (31 ДЕКАБРЯ — на сутки назад!)</b>"; }
+  else if (arr >= 24) { arr -= 24; dayTxt = "<b>НА СЛЕДУЮЩИЙ ДЕНЬ (2 ЯНВАРЯ!)</b>"; }
+  const rH = Math.floor(arr), rM = Math.round((arr - rH) * 60);
+  document.getElementById('flightResult').style.display = 'block';
+  document.getElementById('flightResult').innerHTML = `<b>${f} → ${to}</b><br>Формула: <code>${hh0}:00 + ${d} ч. + (${diff} ч.) = ${String(rH).padStart(2,'0')}:${String(rM).padStart(2,'0')}</code><br>🎉 Прилёт в <b>${String(rH).padStart(2,'0')}:${String(rM).padStart(2,'0')}</b> — ${dayTxt}!`;
+}
+
+const QUIZ = [
+  { q: "1. Куда нужно пересечь Линию перемены дат, чтобы попасть во «вчера»?", opts: ["С запада на восток (из Азии в Америку)", "С востока на запад (из Америки в Азию)", "Строго по экватору"], ans: 0, exp: "При движении с запада на восток из календаря вычитается 1 день." },
+  { q: "2. Какое расстояние разделяет острова Диомида в Беринговом проливе?", opts: ["380 км", "3,8 км", "38 метров"], ans: 1, exp: "Между о. Ратманова (РФ) и о. Крузенштерна (США) всего 3,8 км, а разница — 21 час." },
+  { q: "3. Какого числа не существовало в истории государства Самоа в 2011 году?", opts: ["1 января 2011", "30 декабря 2011", "29 февраля 2011"], ans: 1, exp: "29 декабря 2011 года Самоа перевело часы сразу в 31 декабря, пропустив 30 декабря." },
+  { q: "4. Почему экспедиция Магеллана «потеряла» день при возвращении?", opts: ["Сломались часы", "Они плыли на запад вслед за Солнцем", "Они плыли на восток"], ans: 1, exp: "Плывя на запад вслед за Солнцем, моряки растянули сутки и насчитали на 1 день меньше." },
+  { q: "5. По какому меридиану проходит Линия перемены дат?", opts: ["По 0-му", "По 90-му", "По 180-му"], ans: 2, exp: "0-й проходит через Гринвич, а противоположный ему 180-й служит Линией перемены дат." }
+];
+const qb = document.getElementById('quizBox');
+if (qb) qb.innerHTML = QUIZ.map((it, idx) => `<div class="quiz-q" id="qcard${idx}"><b>${it.q}</b>` + it.opts.map((o, i) => `<label class="quiz-opt"><input type="radio" name="q${idx}" value="${i}"> ${o}</label>`).join('') + `<div class="q-explain" id="qexp${idx}"></div></div>`).join('');
+
+function checkQuiz() {
+  let score = 0;
+  QUIZ.forEach((it, idx) => {
+    const c = document.getElementById(`qcard${idx}`), e = document.getElementById(`qexp${idx}`), s = document.querySelector(`input[name="q${idx}"]:checked`);
+    c.classList.remove('correct', 'wrong'); e.style.display = 'block';
+    if (s && parseInt(s.value) === it.ans) { score++; c.classList.add('correct'); e.innerHTML = `✅ <b>Верно!</b> ${it.exp}`; }
+    else { c.classList.add('wrong'); e.innerHTML = `❌ <b>Неверно.</b> Правильный ответ: <b>${it.opts[it.ans]}</b>. ${it.exp}`; }
+  });
+  document.getElementById('quizResult').style.display = 'block';
+  document.getElementById('quizResult').innerHTML = `🏆 Результат: <b>${score} из ${QUIZ.length}</b>!`;
+}
+</script>
+</body>
+</html>
+
